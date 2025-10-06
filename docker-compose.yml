@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000
+      - REACT_APP_WS_URL=ws://localhost:5000
+    depends_on:
+      - backend
+    networks:
+      - spotisync-network
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://spotisync_user:spotisync_pass@db:5432/spotisync_dev
+      - PYTHON_SERVICE_URL=http://python-service:8000
+      - JWT_SECRET=dev_jwt_secret_change_in_production
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET}
+      - SPOTIFY_REDIRECT_URI=http://localhost:3000/auth/spotify/callback
+    depends_on:
+      - db
+      - python-service
+    networks:
+      - spotisync-network
+
+  python-service:
+    build: 
+      context: ./python-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python-service/src:/app/src
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+    networks:
+      - spotisync-network
+
+  db:
+    image: postgres:14-alpine
+    environment:
+      - POSTGRES_DB=spotisync_dev
+      - POSTGRES_USER=spotisync_user
+      - POSTGRES_PASSWORD=spotisync_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - spotisync-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - spotisync-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  spotisync-network:
+    driver: bridge

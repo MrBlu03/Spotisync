@@ -1,0 +1,53 @@
+{
+  "short_name": "Spotisync",
+  "name": "Spotisync - Playlist Synchronization",
+  "description": "Sync playlists between Spotify and YouTube Music with advanced matching algorithms",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1db954",
+  "background_color": "#0f0f0f",
+  "categories": ["music", "entertainment", "productivity"],
+  "shortcuts": [
+    {
+      "name": "New Sync",
+      "short_name": "Sync",
+      "description": "Start a new playlist sync",
+      "url": "/sync",
+      "icons": [
+        {
+          "src": "logo192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sync History",
+      "short_name": "History",
+      "description": "View sync history",
+      "url": "/history",
+      "icons": [
+        {
+          "src": "logo192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

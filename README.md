@@ -1,41 +1,35 @@
-# Spotisync
+# 🎵 Spotisync
 
-**Seamlessly sync your Spotify playlists to YouTube Music with cookie-based authentication.**
-
-Spotisync is a web application that allows you to transfer your favorite Spotify playlists to YouTube Music without dealing with complex OAuth flows or API quotas. Simply authenticate with cookies and start syncing!
+A sophisticated web-based playlist synchronization tool between Spotify and YouTube Music, featuring advanced song matching algorithms and seamless authentication.
 
 ## ✨ Features
 
-- 🎵 **Playlist Synchronization**: Transfer entire Spotify playlists to YouTube Music
-- 🔐 **Cookie-Based Authentication**: No complex OAuth setup required
-- 🚀 **No API Quotas**: Bypass YouTube Music API limitations
-- 🎯 **Smart Matching**: Intelligent track matching between platforms
-- 🌐 **Web Interface**: Easy-to-use web-based interface
-- ⚡ **Fast Sync**: Efficient batch processing for large playlists
+- **🔄 Bidirectional Sync**: Sync playlists from Spotify to YouTube Music and vice versa
+- **🎯 Smart Matching**: Advanced confidence scoring system with 4-tier accuracy levels
+- **🔐 Secure Authentication**: OAuth for Spotify, guided setup for YouTube Music
+- **📱 Modern Web UI**: Responsive React interface with real-time progress tracking
+- **⚡ Real-time Updates**: WebSocket integration for live sync progress
+- **🎛️ Manual Review**: Interactive interface for uncertain matches
+- **📊 Detailed Analytics**: Comprehensive sync statistics and history
+
+## 🏗️ Architecture
+
+- **Frontend**: React.js with modern hooks and responsive design
+- **Backend**: Node.js/Express REST API with JWT authentication
+- **Python Service**: Flask microservice for YouTube Music integration
+- **Database**: PostgreSQL with Redis for caching
+- **Real-time**: WebSocket connections for live updates
 
 ## 🚀 Quick Start
 
-### Interactive Setup (Recommended)
-
-Run our automated setup script for the easiest experience:
-
-```bash
-npm run setup
-```
-
-This will guide you through the entire setup process automatically.
-
-### Manual Setup
-
 ### Prerequisites
 
-- Node.js (v14 or higher)
-- npm or yarn
-- Python (for YouTube Music authentication)
+- Node.js 18+ and npm
+- Python 3.9+
+- Docker and Docker Compose (recommended)
 - Spotify Developer Account
-- YouTube Music account with existing playlists
 
-### Manual Installation
+### Environment Setup
 
 1. **Clone the repository**
    ```bash
@@ -43,176 +37,194 @@ This will guide you through the entire setup process automatically.
    cd Spotisync
    ```
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Environment Setup**
+2. **Create environment file**
    ```bash
    cp .env.example .env
    ```
-   
-   Edit `.env` with your Spotify credentials:
-   ```env
-   SPOTIFY_CLIENT_ID=your_spotify_client_id
-   SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
-   SPOTIFY_REDIRECT_URI=http://localhost:3000/callback
-   PORT=3000
-   ```
 
-4. **YouTube Music Authentication**
-   
-   Set up YouTube Music authentication using our custom setup script:
-   ```bash
-   pip install -r requirements.txt
-   python scripts/setup-ytmusic.py
-   ```
-   
-   Follow the interactive prompts to extract headers from your browser and generate the `oauth.json` file.
+3. **Configure Spotify API**
+   - Visit [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+   - Create a new app
+   - Add `http://localhost:3000/auth/spotify/callback` to redirect URIs
+   - Copy Client ID and Secret to `.env` file
 
-5. **Start the application**
-   ```bash
-   npm run start:all
-   ```
+### Development with Docker (Recommended)
 
-6. **Open your browser**
-   
-   Navigate to `http://localhost:3000` and start syncing!
+```bash
+# Install dependencies
+npm run install:all
 
-## 🔧 Configuration
-
-### Spotify Setup
-
-1. Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-2. Create a new app
-3. Add `http://localhost:3000/callback` to redirect URIs
-4. Copy Client ID and Client Secret to your `.env` file
-
-### YouTube Music Setup
-
-The application uses header-based authentication for YouTube Music. You'll need to:
-
-1. Install the Python dependencies: `pip install -r requirements.txt`
-2. Run our setup script: `python scripts/setup-ytmusic.py`
-3. Follow the interactive prompts to extract headers from your browser
-4. The script will generate the required `oauth.json` file automatically
-
-## 📁 Project Structure
-
+# Start all services
+npm run docker:dev
 ```
-Spotisync/
-├── src/
-│   ├── app.js                          # Main application server
-│   ├── services/
-│   │   ├── spotifyServices.js          # Spotify API integration
-│   │   ├── syncService.js              # Playlist synchronization logic
-│   │   ├── youtubeMusicService.js      # YouTube Music API service
-│   │   └── youtubeMusicServiceFactory.js # YouTube Music API factory
-│   └── utils/
-│       └── index.js                    # Utility functions
-├── public/
-│   ├── index.html                      # Main web interface
-│   ├── script.js                       # Frontend JavaScript
-│   └── styles.css                      # Application styles
-├── scripts/
-│   ├── refresh-cookies.js              # Cookie refresh utility
-│   └── setup-ytmusic.py                # YouTube Music setup script
-├── .env.example                        # Environment template
-├── requirements.txt                    # Python dependencies
-├── package.json                        # Node.js dependencies and scripts
-├── README.md                           # This file
-└── SETUP.md                            # Detailed setup instructions
-```
+
+The application will be available at:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:5000
+- Python Service: http://localhost:8000
+
+### Manual Development Setup
+
+1. **Install dependencies**
+   ```bash
+   npm run install:all
+   ```
+
+2. **Start PostgreSQL and Redis**
+   ```bash
+   # Using Docker
+   docker run -d --name spotisync-postgres -e POSTGRES_DB=spotisync_dev -e POSTGRES_USER=spotisync_user -e POSTGRES_PASSWORD=spotisync_pass -p 5432:5432 postgres:14
+   docker run -d --name spotisync-redis -p 6379:6379 redis:7-alpine
+   ```
+
+3. **Start all services**
+   ```bash
+   npm run dev
+   ```
 
 ## 🎯 How It Works
 
-1. **Spotify Authentication**: Uses OAuth 2.0 to access your Spotify playlists
-2. **YouTube Music Authentication**: Uses browser headers to bypass API limitations
-3. **Track Matching**: Searches YouTube Music for equivalent tracks
-4. **Playlist Creation**: Creates new playlists or updates existing ones
-5. **Sync Status**: Provides real-time feedback on the sync process
+### Song Matching Algorithm
 
-## 🛠️ API Reference
+Spotisync uses a sophisticated 4-tier matching system:
 
-### Spotify Integration
-- Uses `spotify-web-api-node` for Spotify Web API access
-- Supports playlist retrieval and track listing
-- Handles OAuth 2.0 authentication flow
+1. **Perfect Match** (100% confidence): Exact title and artist match
+2. **Good Match** (80-99% confidence): Strong similarity with minor variations
+3. **Partial Match** (50-79% confidence): Some similarity, requires review
+4. **Poor Match** (<50% confidence): Little to no similarity
 
-### YouTube Music Integration
-- Uses `ytmusicapi` for header-based authentication
-- Supports playlist creation, modification, and track addition
-- No API quotas or rate limits
+### Search Strategy
+
+For each track, Spotisync performs multiple search queries:
+1. Exact quoted search: `track:"Song Title" artist:"Artist Name"`
+2. Field-specific search: `track:Song Title artist:Artist Name`
+3. Quoted terms: `"Song Title" "Artist Name"`
+4. Basic search: `Song Title Artist Name`
+
+### Special Version Handling
+
+The system intelligently filters out unwanted versions (live, remix, instrumental) unless they exist in the original track.
+
+## 🔐 Authentication
+
+### Spotify
+Standard OAuth 2.0 flow with PKCE for secure authentication.
+
+### YouTube Music
+Due to API limitations, YouTube Music requires manual cookie extraction. Spotisync provides a comprehensive step-by-step wizard to guide users through this process:
+
+1. **Browser Detection**: Automatic detection with browser-specific instructions
+2. **Video Guides**: Interactive tutorials for cookie extraction
+3. **Real-time Validation**: Immediate testing of extracted credentials
+4. **Fallback Options**: Browser extension and alternative methods
+
+## 📖 API Documentation
+
+### Authentication Endpoints
+- `POST /api/auth/spotify/login` - Initiate Spotify OAuth
+- `POST /api/auth/youtube/validate` - Validate YouTube Music credentials
+- `POST /api/auth/refresh` - Refresh access tokens
+
+### Playlist Endpoints
+- `GET /api/playlists/spotify` - Get Spotify playlists
+- `GET /api/playlists/youtube` - Get YouTube Music playlists
+- `GET /api/playlists/:platform/:id/tracks` - Get playlist tracks
+
+### Sync Endpoints
+- `POST /api/sync/preview` - Generate sync preview
+- `POST /api/sync/execute` - Execute approved sync
+- `GET /api/sync/status/:sessionId` - Get real-time progress
+
+## 🔧 Configuration
+
+### Environment Variables
+
+Key configuration options in `.env`:
+
+```env
+# Spotify API
+SPOTIFY_CLIENT_ID=your_client_id
+SPOTIFY_CLIENT_SECRET=your_client_secret
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/spotisync
+
+# Rate Limiting
+RATE_LIMIT_SEARCH=100  # searches per minute
+SPOTIFY_SEARCH_DELAY=100  # ms between requests
+```
+
+### User Settings
+
+Users can configure:
+- Auto-approval thresholds
+- Search result limits
+- Rate limiting delays
+- Sync preferences
+
+## 🚀 Deployment
+
+### Production Docker
+
+```bash
+# Build and start production containers
+npm run docker:prod
+```
+
+### Cloud Deployment
+
+Spotisync is designed for easy deployment to:
+- **Vercel** (Frontend) + **Railway/Render** (Backend)
+- **AWS ECS** with load balancing
+- **Google Cloud Run** for serverless deployment
+- **DigitalOcean App Platform**
+
+## 📊 Monitoring
+
+### Health Checks
+- `/api/health` - API health status
+- Built-in database connection monitoring
+- Service dependency checks
+
+### Logging
+- Comprehensive Winston logging
+- Error tracking with stack traces
+- Performance monitoring
+- User activity analytics
 
 ## 🔒 Security
 
-- All authentication tokens are stored locally
-- No user data is transmitted to external servers
-- Spotify tokens are handled securely via OAuth 2.0
-- YouTube Music headers are used only for API access
+- **JWT Authentication** with secure token handling
+- **Rate Limiting** to prevent API abuse
+- **Input Validation** for all user inputs
+- **Encrypted Storage** for sensitive credentials
+- **CORS Protection** for cross-origin requests
 
-## 🐛 Troubleshooting
+## 🤝 Contributing
 
-### Common Issues
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-**"YouTube Music authentication failed"**
-- Ensure your `oauth.json` file is in the project root
-- Try regenerating headers with `python scripts/setup-ytmusic.py`
+## 📝 License
 
-**"Spotify authentication error"**
-- Check your Spotify credentials in `.env`
-- Verify redirect URI in Spotify Developer Dashboard
-
-**"Track not found on YouTube Music"**
-- Some tracks may not be available on YouTube Music
-- The sync will continue with available tracks
-
-### Getting Help
-
-If you encounter issues:
-1. Check the console logs for detailed error messages
-2. Verify all authentication files are correctly placed
-3. Ensure all dependencies are installed
-4. Open an issue on GitHub with error details
-
-## 🔧 Managing YouTube Music Authentication
-
-### Header Expiration Issues
-
-YouTube Music authentication headers typically expire after a period of time, which can interrupt your sync process. Spotisync includes features to help manage this.
-
-### Solutions for Authentication Expiration
-
-1. **Fresh Authentication Setup**
-   
-   If you're experiencing authentication issues, regenerate your headers:
-
-   ```bash
-   python scripts/setup-ytmusic.py
-   ```
-
-   Follow the prompts to extract fresh headers from your browser.
-
-2. **Manual Refresh Using Legacy Script**
-   
-   For backward compatibility, you can still use the cookie refresh script:
-
-   ```bash
-   node scripts/refresh-cookies.js
-   ```
-
-### Improved Playlist Support
-
-- Spotisync now supports playlists with **more than 200 songs**
-- For very large playlists, the app uses continuation tokens to paginate through all tracks
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 
-- [spotify-web-api-node](https://github.com/thelinmichael/spotify-web-api-node) - Spotify Web API wrapper
-- [ytmusicapi](https://github.com/sigma67/ytmusicapi) - YouTube Music API wrapper
-- [youtube-music-ts-api](https://github.com/nickfthedev/youtube-music-ts-api) - Additional YouTube Music API functionality
+- [ytmusicapi](https://github.com/sigma67/ytmusicapi) for YouTube Music integration
+- [Spotify Web API](https://developer.spotify.com/documentation/web-api/) for Spotify integration
+- React and Node.js communities for excellent tooling
 
-## 📄 License
+## 📞 Support
 
-This project is licensed under the MIT License.
+For issues and questions:
+- Create an issue on GitHub
+- Check the [User Guide](docs/USER_GUIDE.md)
+- Review [API Documentation](docs/API.md)
+
+---
+
+**Made with ❤️ for music lovers who want their playlists everywhere**

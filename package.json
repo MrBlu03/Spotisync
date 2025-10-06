@@ -1,41 +1,37 @@
 {
   "name": "spotisync",
   "version": "1.0.0",
-  "description": "Sync Spotify playlists to YouTube Music using cookie-based authentication - no API quotas, no complex OAuth setup",
-  "main": "src/app.js",
+  "description": "Playlist synchronization tool between Spotify and YouTube Music",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "nodemon src/app.js",
-    "start:python": "python ytmusic_search_service.py",
-    "start:all": "concurrently --kill-others --prefix \"[{name}]\" --names \"nodejs,python\" \"npm run start\" \"npm run start:python\"",
-    "setup": "node scripts/interactive-setup.js",
-    "setup:manual": "echo 'Run: python scripts/setup-ytmusic.py to configure YouTube Music authentication'",
-    "test:chrome-debug": "node scripts/test-chrome-debug.js"
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run dev:python\"",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:python": "cd python-service && python main.py",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install && cd ../python-service && pip install -r requirements.txt",
+    "test": "npm run test:frontend && npm run test:backend",
+    "test:frontend": "cd frontend && npm test",
+    "test:backend": "cd backend && npm test",
+    "docker:dev": "docker-compose up --build",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up --build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   },
   "keywords": [
     "spotify",
     "youtube-music",
     "playlist",
-    "sync"
+    "sync",
+    "music"
   ],
-  "author": "James",
-  "license": "MIT",
-  "dependencies": {
-    "axios": "^1.6.0",
-    "body-parser": "^1.20.2",
-    "chrome-launcher": "^1.2.0",
-    "chrome-remote-interface": "^0.33.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.3.1",
-    "express": "^4.18.2",
-    "googleapis": "^149.0.0",
-    "node-fetch": "^3.3.2",
-    "path": "^0.12.7",
-    "spotify-web-api-node": "^5.0.2",
-    "youtube-music-ts-api": "^1.8.4"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2",
-    "nodemon": "^3.0.1"
-  }
+  "author": "Spotisync Team",
+  "license": "MIT"
 }
